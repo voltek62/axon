@@ -209,7 +209,7 @@ func newRunCommand(cfg *ClientConfig) *cobra.Command {
 	cmd.MarkFlagRequired("prompt")
 
 	_ = cmd.RegisterFlagCompletionFunc("credential-type", cobra.FixedCompletions([]string{"api-key", "oauth"}, cobra.ShellCompDirectiveNoFileComp))
-	_ = cmd.RegisterFlagCompletionFunc("type", cobra.FixedCompletions([]string{"claude-code", "codex", "gemini"}, cobra.ShellCompDirectiveNoFileComp))
+	_ = cmd.RegisterFlagCompletionFunc("type", cobra.FixedCompletions([]string{"claude-code", "codex", "gemini", "opencode"}, cobra.ShellCompDirectiveNoFileComp))
 
 	return cmd
 }
@@ -243,6 +243,8 @@ func apiKeySecretKey(agentType string) string {
 		return "CODEX_API_KEY"
 	case "gemini":
 		return "GEMINI_API_KEY"
+	case "opencode":
+		return "OPENCODE_API_KEY"
 	default:
 		return "ANTHROPIC_API_KEY"
 	}
@@ -256,6 +258,8 @@ func oauthSecretKey(agentType string) string {
 		return "CODEX_API_KEY"
 	case "gemini":
 		return "GEMINI_API_KEY"
+	case "opencode":
+		return "OPENCODE_API_KEY"
 	default:
 		return "CLAUDE_CODE_OAUTH_TOKEN"
 	}
