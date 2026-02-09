@@ -33,14 +33,9 @@ var _ = Describe("OpenCode Task", func() {
 	It("should run an OpenCode Task to completion", func() {
 		// Free Zen models do not require a real API key; use a
 		// placeholder so the required credentials field is satisfied.
-		apiKey := openCodeAPIKey
-		if apiKey == "" {
-			apiKey = "unused"
-		}
-
 		By("creating API key credentials secret")
 		Expect(kubectlWithInput("", "create", "secret", "generic", "opencode-credentials",
-			"--from-literal=OPENCODE_API_KEY="+apiKey)).To(Succeed())
+			"--from-literal=OPENCODE_API_KEY=unused")).To(Succeed())
 
 		By("creating an OpenCode Task")
 		taskYAML := `apiVersion: axon.io/v1alpha1
