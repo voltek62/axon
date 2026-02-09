@@ -23,7 +23,10 @@ if [ -n "${OPENCODE_API_KEY:-}" ] && [ -n "${AXON_MODEL:-}" ]; then
         google)     export GEMINI_API_KEY="$OPENCODE_API_KEY" ;;
         groq)       export GROQ_API_KEY="$OPENCODE_API_KEY" ;;
         xai)        export XAI_API_KEY="$OPENCODE_API_KEY" ;;
-        *)          export ANTHROPIC_API_KEY="$OPENCODE_API_KEY" ;;
+        *)
+            echo "Warning: Unrecognized provider prefix '$PROVIDER' in AXON_MODEL, defaulting to Anthropic" >&2
+            export ANTHROPIC_API_KEY="$OPENCODE_API_KEY"
+            ;;
     esac
 elif [ -n "${OPENCODE_API_KEY:-}" ]; then
     # Default to Anthropic when no model is specified.
