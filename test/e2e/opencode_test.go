@@ -10,7 +10,7 @@ import (
 const openCodeTaskName = "e2e-opencode-task"
 
 // openCodeTestModel uses a free Zen model so e2e tests incur no cost.
-const openCodeTestModel = "opencode/glm-4.7-free"
+const openCodeTestModel = "opencode/gpt-5-nano"
 
 var _ = Describe("OpenCode Task", func() {
 	BeforeEach(func() {
@@ -31,11 +31,12 @@ var _ = Describe("OpenCode Task", func() {
 	})
 
 	It("should run an OpenCode Task to completion", func() {
-		// Free Zen models do not require a real API key; use a
-		// placeholder so the required credentials field is satisfied.
+		// Free Zen models do not require a real API key; use an
+		// empty value so the required credentials field is satisfied
+		// without triggering Zen authentication.
 		By("creating API key credentials secret")
 		Expect(kubectlWithInput("", "create", "secret", "generic", "opencode-credentials",
-			"--from-literal=OPENCODE_API_KEY=unused")).To(Succeed())
+			"--from-literal=OPENCODE_API_KEY=")).To(Succeed())
 
 		By("creating an OpenCode Task")
 		taskYAML := `apiVersion: axon.io/v1alpha1
