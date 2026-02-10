@@ -14,16 +14,40 @@ func TestParseAndFormatOpenCodeLogs(t *testing.T) {
 		wantStderr string
 	}{
 		{
-			name:       "json response",
-			input:      `{"response": "Here is the explanation of context in Go."}`,
-			wantStdout: "Here is the explanation of context in Go.\n",
+			name:       "text event with top-level text field",
+			input:      `{"type":"text","text":"Here is the explanation of context in Go."}`,
+			wantStdout: "Here is the explanation of context in Go.",
+			wantStderr: "",
+		},
+		{
+			name:       "text event with nested part text",
+			input:      `{"type":"text","part":{"type":"text","text":"Hello world"}}`,
+			wantStdout: "Hello world",
+			wantStderr: "",
+		},
+		{
+			name:       "step_finish event with tokens",
+			input:      `{"type":"step_finish","part":{"tokens":{"input":100,"output":50}}}`,
+			wantStdout: "",
+			wantStderr: "\n[result] completed (input=100, output=50)\n",
+		},
+		{
+			name:       "step_finish event without tokens",
+			input:      `{"type":"step_finish","part":{"type":"step_finish"}}`,
+			wantStdout: "",
 			wantStderr: "\n[result] completed\n",
 		},
 		{
-			name:       "empty response field",
-			input:      `{"response": ""}`,
+			name:       "step_finish event without part",
+			input:      `{"type":"step_finish"}`,
 			wantStdout: "",
 			wantStderr: "\n[result] completed\n",
+		},
+		{
+			name:       "step_start event is silent",
+			input:      `{"type":"step_start","sessionID":"abc123"}`,
+			wantStdout: "",
+			wantStderr: "",
 		},
 		{
 			name:       "non-JSON passthrough",
@@ -38,18 +62,19 @@ func TestParseAndFormatOpenCodeLogs(t *testing.T) {
 			wantStderr: "",
 		},
 		{
-			name: "multiline response",
-			input: `{
-  "response": "Line one.\nLine two.\nLine three."
-}`,
-			wantStdout: "Line one.\nLine two.\nLine three.\n",
-			wantStderr: "\n[result] completed\n",
+			name: "multiple NDJSON events",
+			input: `{"type":"step_start","sessionID":"s1"}
+{"type":"text","text":"Line one."}
+{"type":"text","text":"\nLine two."}
+{"type":"step_finish","part":{"tokens":{"input":200,"output":75}}}`,
+			wantStdout: "Line one.\nLine two.",
+			wantStderr: "\n[result] completed (input=200, output=75)\n",
 		},
 		{
-			name:       "json with extra whitespace",
-			input:      `  { "response" : "Hello world" }  `,
-			wantStdout: "Hello world\n",
-			wantStderr: "\n[result] completed\n",
+			name:       "unknown event type is ignored",
+			input:      `{"type":"unknown_event","data":"something"}`,
+			wantStdout: "",
+			wantStderr: "",
 		},
 	}
 

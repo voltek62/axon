@@ -9,7 +9,7 @@
 #   - UID 61100: shared between git-clone init container and agent
 #   - Working directory: /workspace/repo when a workspace is configured
 
-set -euo pipefail
+set -uo pipefail
 
 PROMPT="${1:?Prompt argument is required}"
 
@@ -38,13 +38,18 @@ elif [ -n "${OPENCODE_API_KEY:-}" ]; then
 fi
 
 ARGS=(
-    "-p" "$PROMPT"
-    "-f" "json"
-    "-q"
+    "run"
+    "--format" "json"
+    "$PROMPT"
 )
 
 if [ -n "${AXON_MODEL:-}" ]; then
-    ARGS+=("-m" "$AXON_MODEL")
+    ARGS+=("--model" "$AXON_MODEL")
 fi
 
-exec opencode "${ARGS[@]}"
+opencode "${ARGS[@]}"
+AGENT_EXIT_CODE=$?
+
+/axon/capture-outputs.sh
+
+exit $AGENT_EXIT_CODE
