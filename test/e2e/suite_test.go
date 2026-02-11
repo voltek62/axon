@@ -11,9 +11,8 @@ import (
 const testModel = "haiku"
 
 var (
-	oauthToken     string
-	githubToken    string
-	openCodeAPIKey string
+	oauthToken  string
+	githubToken string
 )
 
 func TestE2E(t *testing.T) {
@@ -27,5 +26,4 @@ var _ = BeforeSuite(func() {
 		Skip("CLAUDE_CODE_OAUTH_TOKEN not set, skipping e2e tests")
 	}
 	githubToken = os.Getenv("GITHUB_TOKEN")
-	openCodeAPIKey = os.Getenv("OPENCODE_API_KEY")
 })
