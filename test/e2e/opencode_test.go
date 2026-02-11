@@ -14,6 +14,10 @@ const openCodeTestModel = "opencode/gpt-5-nano"
 
 var _ = Describe("OpenCode Task", func() {
 	BeforeEach(func() {
+		if openCodeAPIKey == "" {
+			Skip("OPENCODE_API_KEY not set, skipping OpenCode e2e tests")
+		}
+
 		By("cleaning up existing resources")
 		kubectl("delete", "secret", "opencode-credentials", "--ignore-not-found")
 		kubectl("delete", "task", openCodeTaskName, "--ignore-not-found")
@@ -31,12 +35,9 @@ var _ = Describe("OpenCode Task", func() {
 	})
 
 	It("should run an OpenCode Task to completion", func() {
-		// Free Zen models do not require a real API key; use an
-		// empty value so the required credentials field is satisfied
-		// without triggering Zen authentication.
 		By("creating API key credentials secret")
 		Expect(kubectlWithInput("", "create", "secret", "generic", "opencode-credentials",
-			"--from-literal=OPENCODE_API_KEY=")).To(Succeed())
+			"--from-literal=OPENCODE_API_KEY="+openCodeAPIKey)).To(Succeed())
 
 		By("creating an OpenCode Task")
 		taskYAML := `apiVersion: axon.io/v1alpha1
